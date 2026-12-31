@@ -1,0 +1,28 @@
+<!-- See-through, over everything (Foreground). Only snow and rain move: two narrow strips at the sides, moving
+     in whole steps so the Pi redraws only then (snow 24 and rain 30 times a second). -->
+<style>
+    .wx { position: relative; width: var(--md-layer-size, 40vw); height: var(--md-layer-size, 60vh); overflow: hidden; pointer-events: none; }
+    :host([data-video-is-playing]) .wx { display: none; }
+    .wx-strip { position: absolute; top: -{{ tile }}px; width: {{ strip }}px; height: calc(100% + {{ tile }}px); background-repeat: repeat-y; will-change: transform; }
+    .wx-strip.left { left: 0; }
+    .wx-strip.right { right: 0; }
+    .wx-snow .wx-strip { animation: wx-fall 40s steps(960) infinite; }
+    .wx-snow .wx-strip.right { animation-duration: 53.333s; animation-delay: -17s; animation-timing-function: steps(960); }
+    .wx-rain .wx-strip { animation: wx-fall 1.6s steps(48) infinite; }
+    .wx-rain .wx-strip.right { animation-delay: -0.7s; }
+    @keyframes wx-fall { to { transform: translateY({{ tile }}px); } }
+    .wx-fog, .wx-sun { position: absolute; inset: 0; }
+    .wx-fog { background:
+        linear-gradient(to right, rgba(255,255,255,0.10), transparent 22%, transparent 78%, rgba(255,255,255,0.10)),
+        linear-gradient(to top, rgba(255,255,255,0.09), transparent 24%); }
+    .wx-sun { background: radial-gradient(circle at 100% 0, rgba(255,205,110,0.22), rgba(255,190,90,0.07) 25%, transparent 45%); }
+    @media (prefers-reduced-motion: reduce) { .wx-strip { animation: none !important; } }
+</style>
+<div class="wx{% if tiles %} wx-{{ effect }}{% endif %}" aria-hidden="true">
+    {% if tiles %}
+    <div class="wx-strip left" style="background-image: {{ tiles[0] }}"></div>
+    <div class="wx-strip right" style="background-image: {{ tiles[1] }}"></div>
+    {% else %}
+    <div class="wx-{{ effect }}"></div>
+    {% endif %}
+</div>

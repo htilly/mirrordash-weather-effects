@@ -1,0 +1,53 @@
+[project]
+name = "mirrordash-weather-effects"
+version = "0.1.0"
+description = "Snow, rain, fog or a sunny glow over the mirror, following the weather"
+requires-python = ">=3.14"
+license = "MIT"  # LICENSE: yours to change; the template it came from asks nothing (MIT-0)
+license-files = ["LICENSE"]
+authors = [
+    { name = "htilly" }
+]
+# The mirror provides the rest (rendering, fetch_json/fetch, translations, fastapi); add only what else
+# plugin.py imports
+dependencies = []
+
+[project.entry-points."mirrordash.modules"]
+mirrordash_weather_effects = "mirrordash_weather_effects.plugin:WeatherEffectsModule"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "fastapi>=0.115",  # the mirror's, for the tests of a module with its own web address
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mirrordash_weather_effects"]
+
+# Lint (`mirrordash-sdk check` runs `ruff check`): the rules that catch real mistakes, not a style
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # typographic quotes and › in user-facing text are on purpose
+    "E501",    # long lines: the comments explain why, and wrapping them only hides that
+    "E731",    # a named lambda reads fine for one-line helpers
+    "B904",    # raise ... from e: worth doing when a handler is touched anyway, not in one sweep
+    "SIM105",  # try/except/pass vs contextlib.suppress: both read fine
+    "SIM108",  # a ternary isn't always easier to read than if/else
+    "SIM114",  # merging if-branches with the same body hides why there are two cases
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may block, poll and fire tasks off: no event loop there serves a mirror; fakes keep class-level dicts
+"tests/**" = ["ASYNC", "RUF006", "RUF012"]
